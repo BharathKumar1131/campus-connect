@@ -124,10 +124,31 @@ const SignupPage = () => {
                 }
               >
                 <option value="student">Student</option>
+                <option value="alumni">Alumni</option>
                 <option value="officer">Grievance Officer</option>
                 <option value="admin">Administrator</option>
               </select>
             </div>
+
+            {/* Graduation Year — shown only for alumni */}
+            {formData.role === "alumni" && (
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-1">
+                  Graduation Year
+                </label>
+                <input
+                  type="number"
+                  min="1990"
+                  max={new Date().getFullYear()}
+                  placeholder="e.g. 2022"
+                  className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition text-gray-900 dark:text-white"
+                  value={formData.gradYear || ""}
+                  onChange={(e) =>
+                    setFormData({ ...formData, gradYear: e.target.value })
+                  }
+                />
+              </div>
+            )}
 
             <button
               type="submit"

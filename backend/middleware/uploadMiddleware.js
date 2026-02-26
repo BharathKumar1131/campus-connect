@@ -1,23 +1,38 @@
 import multer from "multer";
 import path from "path";
+import { fileURLToPath } from "url";
+import fs from "fs";
 
-// Store file in memory temporarily (RAM) so we can upload to Cloudinary directly
+// Get current directory
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Create uploads directory if it doesn't exist
+const uploadsDir = path.join(__dirname, "..", "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Store file in memory temporarily (we'll write to disk in the controller)
 const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // Limit: 5MB
+  limits: { fileSize: 50 * 1024 * 1024 }, // Limit: 50MB for videos
   fileFilter: function (req, file, cb) {
-    const filetypes = /jpeg|jpg|png|webp/;
-    const extname = filetypes.test(
-      path.extname(file.originalname).toLowerCase()
-    );
-    const mimetype = filetypes.test(file.mimetype);
+    // Allow image and video files
+    const imageTypes = /jpeg|jpg|png|webp|gif/;
+    const videoTypes = /mp4|avi|mov|mkv|webm|flv/;
+    const extname =
+      imageTypes.test(path.extname(file.originalname).toLowerCase()) ||
+      videoTypes.test(path.extname(file.originalname).toLowerCase());
+    const imageMimetype = /image\/\w+/.test(file.mimetype);
+    const videoMimetype = /video\/\w+/.test(file.mimetype);
 
-    if (mimetype && extname) {
+    if ((imageMimetype || videoMimetype) && extname) {
       return cb(null, true);
     } else {
-      cb(new Error("Images only!"));
+      cb(new Error("Only images and videos are allowed!"));
     }
   },
 });

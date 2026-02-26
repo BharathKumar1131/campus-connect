@@ -8,13 +8,16 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true },
     role: {
       type: String,
-      enum: ["student", "admin", "officer"], // RBAC Roles
+      enum: ["student", "admin", "officer", "alumni"], // RBAC Roles
       default: "student",
     },
+    gradYear: { type: String }, // e.g. "2023" — used for seniors vs alumni distinction
+    friends: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    friendRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], // incoming pending
     department: { type: String }, // Optional: specific to students/officers
     avatar: {
       public_id: { type: String },
-      url: { type: String },
+      url: { type: String, default: "" },
     },
   },
   { timestamps: true }

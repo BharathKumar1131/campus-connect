@@ -1,5 +1,5 @@
 import Grievance from "../models/Grievance.js";
-import cloudinary from "../utils/cloudinary.js";
+import { uploadFile, deleteFile } from "../utils/fileStorage.js";
 import { analyzeGrievance } from "../utils/aiService.js";
 import { sendEmail } from "../utils/emailService.js";
 import User from "../models/User.js";
@@ -14,19 +14,12 @@ export const createGrievance = async (req, res) => {
 
     let evidenceData = {};
 
-    // If a file is included, upload to Cloudinary
+    // If a file is included, store it locally
     if (req.file) {
-      // Convert buffer to base64 string for Cloudinary
-      const b64 = Buffer.from(req.file.buffer).toString("base64");
-      let dataURI = "data:" + req.file.mimetype + ";base64," + b64;
-
-      const uploadResponse = await cloudinary.uploader.upload(dataURI, {
-        folder: "campus-connect",
-      });
-
+      const result = await uploadFile(req.file, "grievances");
       evidenceData = {
-        public_id: uploadResponse.public_id,
-        url: uploadResponse.secure_url,
+        public_id: result.public_id,
+        url: result.secure_url,
       };
     }
 

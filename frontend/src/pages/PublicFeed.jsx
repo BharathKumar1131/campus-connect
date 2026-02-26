@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useGrievanceStore } from "../store/grievanceStore";
 import { useAuthStore } from "../store/authStore";
-import { ThumbsUp, MessageSquare, Filter } from "lucide-react";
+import { ThumbsUp, MessageSquare, Filter, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const PublicFeed = () => {
@@ -11,10 +11,41 @@ const PublicFeed = () => {
   const [sortBy, setSortBy] = useState("latest"); // 'latest' or 'votes'
 
   useEffect(() => {
-    getAllGrievances(); // Fetch all
-  }, [getAllGrievances]);
+    if (authUser?.role !== "alumni") {
+      getAllGrievances(); // Only fetch if allowed
+    }
+  }, [getAllGrievances, authUser]);
 
-  const publicGrievances = grievances;
+  // ── ALUMNI RESTRICTION ──────────────────────────────────────────────────────
+  if (authUser?.role === "alumni") {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-10 max-w-md shadow-sm">
+          <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-5">
+            <Lock size={28} className="text-red-500" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            Access Restricted
+          </h2>
+          <p className="text-gray-500 dark:text-gray-400 mb-6">
+            The <strong>Community Feed</strong> is only available to current
+            students and staff. As an alumni, you can still connect with
+            classmates on the Network page.
+          </p>
+          <Link
+            to="/network"
+            className="inline-block px-6 py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition"
+          >
+            Go to My Network
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  // ────────────────────────────────────────────────────────────────────────────
+
+  const publicGrievances = grievances.filter((g) => g.status !== "Resolved");
+
 
   // Sort Logic
   const sortedGrievances = [...publicGrievances].sort((a, b) => {
@@ -63,11 +94,10 @@ const PublicFeed = () => {
                 <div className="flex flex-col items-center gap-1">
                   <button
                     onClick={() => upvoteGrievance(ticket._id)}
-                    className={`p-2 rounded-lg transition ${
-                      isUpvoted
-                        ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-                        : "text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    }`}
+                    className={`p-2 rounded-lg transition ${isUpvoted
+                      ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+                      : "text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      }`}
                   >
                     <ThumbsUp
                       size={20}
@@ -87,11 +117,10 @@ const PublicFeed = () => {
                     </h3>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-medium 
-                      ${
-                        ticket.status === "Resolved"
+                      ${ticket.status === "Resolved"
                           ? "bg-green-100 text-green-800"
                           : "bg-yellow-100 text-yellow-800"
-                      }`}
+                        }`}
                     >
                       {ticket.status}
                     </span>

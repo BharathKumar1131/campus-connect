@@ -12,15 +12,16 @@ export const registerUser = async (req, res) => {
       name: Joi.string().min(3).required(),
       email: Joi.string().email().required(),
       password: Joi.string().min(6).required(),
-      role: Joi.string().valid("student", "admin", "officer"), // Optional, defaults to student
+      role: Joi.string().valid("student", "admin", "officer", "alumni"), // Optional, defaults to student
       department: Joi.string().optional(),
+      gradYear: Joi.string().optional(),
     });
 
     const { error } = schema.validate(req.body);
     if (error)
       return res.status(400).json({ message: error.details[0].message });
 
-    const { name, email, password, role, department } = req.body;
+    const { name, email, password, role, department, gradYear } = req.body;
 
     // 2. Check if user exists
     const userExists = await User.findOne({ email });
@@ -35,6 +36,7 @@ export const registerUser = async (req, res) => {
       password,
       role: role || "student",
       department,
+      gradYear,
     });
 
     if (user) {
@@ -44,6 +46,8 @@ export const registerUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        gradYear: user.gradYear,
+        friends: user.friends,
       });
     } else {
       res.status(400).json({ message: "❌ Invalid user data." });
@@ -70,6 +74,8 @@ export const loginUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        gradYear: user.gradYear,
+        friends: user.friends,
       });
     } else {
       res.status(401).json({ message: "❌ Invalid email or password." });

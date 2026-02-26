@@ -33,7 +33,7 @@ const grievanceSchema = new mongoose.Schema(
     ],
     isAnonymous: { type: Boolean, default: false },
     evidence: {
-      public_id: { type: String },
+      public_id: { type: String }, // local file path/id for evidence
       url: { type: String },
     },
 

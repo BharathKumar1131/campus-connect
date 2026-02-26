@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useAuthStore } from "./store/authStore";
+import { useSocketStore } from "./store/useSocketStore";
 import { Loader } from "lucide-react";
 
 import LandingPage from "./pages/LandingPage";
@@ -14,14 +15,28 @@ import Layout from "./components/Layout";
 import OfficerDashboard from "./pages/OfficerDashboard";
 import SingleGrievance from "./pages/SingleGrievance";
 import PublicFeed from "./pages/PublicFeed";
+import NetworkPage from "./pages/NetworkPage";
+import MemePage from "./pages/MemePage";
+import EventPage from "./pages/EventPage";
+import AdminEventManagement from "./pages/AdminEventManagement";
 
 function App() {
   const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
+  const { connect, disconnect } = useSocketStore();
 
   // Check session on mount
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
+
+  // Connect / disconnect socket based on auth state
+  useEffect(() => {
+    if (authUser) {
+      connect();
+    } else {
+      disconnect();
+    }
+  }, [authUser, connect, disconnect]);
 
   // Show loading spinner while checking auth
   if (isCheckingAuth) {
@@ -41,7 +56,15 @@ function App() {
         */}
         <Route
           path="/"
-          element={!authUser ? <LandingPage /> : <Navigate to="/dashboard" />}
+          element={
+            !authUser ? (
+              <LandingPage />
+            ) : authUser.role === "alumni" ? (
+              <Navigate to="/network" />
+            ) : (
+              <Navigate to="/dashboard" />
+            )
+          }
         />
 
         {/* AUTH ROUTES: Redirect to /dashboard if already logged in */}
@@ -58,7 +81,11 @@ function App() {
         <Route
           path="/dashboard"
           element={
-            authUser ? (
+            !authUser ? (
+              <Navigate to="/login" />
+            ) : authUser.role === "alumni" ? (
+              <Navigate to="/network" />
+            ) : (
               <Layout>
                 {authUser.role === "student" ? (
                   <StudentDashboard />
@@ -66,8 +93,6 @@ function App() {
                   <OfficerDashboard />
                 )}
               </Layout>
-            ) : (
-              <Navigate to="/login" />
             )
           }
         />
@@ -77,9 +102,13 @@ function App() {
           path="/submit-grievance"
           element={
             authUser ? (
-              <Layout>
-                <GrievanceForm />
-              </Layout>
+              authUser.role === "alumni" ? (
+                <Navigate to="/network" />
+              ) : (
+                <Layout>
+                  <GrievanceForm />
+                </Layout>
+              )
             ) : (
               <Navigate to="/login" />
             )
@@ -90,9 +119,13 @@ function App() {
           path="/grievance/:id"
           element={
             authUser ? (
-              <Layout>
-                <SingleGrievance />
-              </Layout>
+              authUser.role === "alumni" ? (
+                <Navigate to="/network" />
+              ) : (
+                <Layout>
+                  <SingleGrievance />
+                </Layout>
+              )
             ) : (
               <Navigate to="/login" />
             )
@@ -103,9 +136,13 @@ function App() {
           path="/feed"
           element={
             authUser ? (
-              <Layout>
-                <PublicFeed />
-              </Layout>
+              authUser.role === "alumni" ? (
+                <Navigate to="/network" />
+              ) : (
+                <Layout>
+                  <PublicFeed />
+                </Layout>
+              )
             ) : (
               <Navigate to="/login" />
             )
@@ -125,6 +162,58 @@ function App() {
             )
           }
         />
+
+        {/* Network / People Page */}
+        <Route
+          path="/network"
+          element={
+            authUser ? (
+              <Layout>
+                <NetworkPage />
+              </Layout>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        {/* Memes Page */}
+        <Route
+          path="/memes"
+          element={
+            authUser ? (
+              <Layout>
+                <MemePage />
+              </Layout>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        {/* Events Page */}
+        <Route
+          path="/events"
+          element={
+            authUser ? (
+              authUser.role === "alumni" ? (
+                <Navigate to="/network" />
+              ) : (
+                <Layout>
+                  {authUser.role === "admin" ? (
+                    <AdminEventManagement />
+                  ) : (
+                    <EventPage />
+                  )}
+                </Layout>
+              )
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        {/* Chat is handled inline from the Network page — no separate /chat route */}
       </Routes>
 
       <Toaster position="top-center" reverseOrder={false} />

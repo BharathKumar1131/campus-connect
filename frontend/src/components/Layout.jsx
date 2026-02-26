@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
-import { LogOut, User, Moon, Sun } from "lucide-react";
+import { LogOut, User, Moon, Sun, Users, Laugh, Calendar } from "lucide-react";
 import Logo from "./Logo";
 
 const Layout = ({ children }) => {
@@ -51,15 +51,44 @@ const Layout = ({ children }) => {
                 className="text-gray-700 dark:text-gray-200 hover:text-blue-600 font-medium"
               >
                 {" "}
-                Dashboard
+                {authUser?.role === "alumni" ? "Home" : "Dashboard"}
               </Link>
+              {/* Community Feed — hidden from alumni */}
+              {authUser?.role !== "alumni" && (
+                <Link
+                  to="/feed"
+                  className="text-gray-700 dark:text-gray-200 hover:text-blue-600 font-medium"
+                >
+                  Community Feed
+                </Link>
+              )}
+              {/* Network — visible to everyone */}
               <Link
-                to="/feed"
-                className="text-gray-700 dark:text-gray-200 hover:text-blue-600 font-medium"
+                to="/network"
+                className="flex items-center gap-1 text-gray-700 dark:text-gray-200 hover:text-blue-600 font-medium"
               >
-                {" "}
-                Community Feed
+                <Users size={16} /> My Network
               </Link>
+              {/* Events — hidden from alumni */}
+              {authUser?.role !== "alumni" && (
+                <Link
+                  to="/events"
+                  className="flex items-center gap-1 text-gray-700 dark:text-gray-200 hover:text-blue-600 font-medium"
+                >
+                  <Calendar size={16} /> Events
+                </Link>
+              )}
+              {/* Memes — hidden from admin and officer */}
+              {authUser?.role !== "admin" && authUser?.role !== "officer" && (
+                <Link
+                  to="/memes"
+                  className="flex items-center gap-1 text-gray-700 dark:text-gray-200 hover:text-blue-600 font-medium"
+                >
+                  <Laugh size={16} /> Memes
+                </Link>
+              )}
+              {/* Messages — visible to everyone */}
+              {/* Messages nav removed — messaging is available from My Network */}
             </div>
 
             {/* Right Side Actions */}

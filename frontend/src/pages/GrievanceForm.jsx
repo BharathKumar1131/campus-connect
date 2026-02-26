@@ -20,8 +20,17 @@ const GrievanceForm = () => {
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
-    if (selectedFile && selectedFile.size > 5 * 1024 * 1024) {
-      alert("File size must be less than 5MB");
+    if (!selectedFile) return;
+
+    // Allow images up to 5MB, videos up to 50MB (backend limit)
+    const isVideo = selectedFile.type.startsWith("video/");
+    const maxSize = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+    if (selectedFile.size > maxSize) {
+      alert(
+        isVideo
+          ? "Video size must be less than 50MB"
+          : "Image size must be less than 5MB"
+      );
       return;
     }
     setFile(selectedFile);
@@ -136,16 +145,16 @@ const GrievanceForm = () => {
           {/* File Upload */}
           <div className="space-y-2 mt-3">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Evidence (Image)
+              Evidence (Image or Video)
             </label>
             <div className="flex items-center gap-4">
               <label className="cursor-pointer flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm text-gray-700">
                 <Paperclip size={18} />
-                {file ? "Change File" : "Attach Image"}
+                {file ? "Change File" : "Attach Image/Video"}
                 <input
                   type="file"
                   className="hidden"
-                  accept="image/*"
+                  accept="image/*,video/*"
                   onChange={handleFileChange}
                 />
               </label>
@@ -163,7 +172,7 @@ const GrievanceForm = () => {
                 </div>
               )}
             </div>
-            <p className="text-xs text-gray-400">Max 5MB (JPG, PNG)</p>
+            <p className="text-xs text-gray-400">Max 5MB for images (JPG, PNG). Max 50MB for videos (MP4, MOV).</p>
           </div>
 
           {/* Anonymous Toggle */}

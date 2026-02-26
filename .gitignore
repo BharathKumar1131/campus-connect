@@ -17,7 +17,7 @@ node_modules/
 **/.env
 **/.env.*
 
-# --- Backend Specific (Multer/Cloudinary/Logs) ---
+# --- Backend Specific (Multer/Uploads/Logs) ---
 backend/logs/
 backend/*.log
 backend/temp/

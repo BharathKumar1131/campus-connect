@@ -16,7 +16,7 @@ __Resolve__ is a full-stack MERN application designed to bridge the communicatio
 **🔒 Secure & Flexible Reporting**  
 * __Anonymous Mode:__ Students can report sensitive issues without revealing their identity to Officers, though the system tracks IDs internally for security.
 
-* __Rich Media Evidence:__ Support for rich text descriptions and image/document evidence uploads via Cloudinary.
+* __Rich Media Evidence:__ Support for rich text descriptions and image/document evidence uploads stored locally in the backend `uploads/` folder.
 
 * __Role-Based Access Control (RBAC):__ Tailored experiences for __Students, Grievance Officers__.
 
@@ -36,7 +36,7 @@ __Resolve__ is a full-stack MERN application designed to bridge the communicatio
 
 * __Auth:__ JWT (stored in Secure HTTP-only cookies)
 
-* __Media:__ Cloudinary SDK
+* __Media:__ Local file storage (no external CDN required)
 
 * __Notifications:__ React Hot Toast & Nodemailer
 
@@ -46,7 +46,7 @@ __Resolve__ is a full-stack MERN application designed to bridge the communicatio
 
 * MongoDB Atlas Account
 
-* Cloudinary Account
+* Local upload directory (no third‑party account required)
 
 * SMTP Server (for Email notifications)
 
@@ -61,8 +61,7 @@ __Resolve__ is a full-stack MERN application designed to bridge the communicatio
    PORT=5000
    MONGO_URI=your_mongodb_uri
    JWT_SECRET=your_secret_key
-   CLOUDINARY_URL=your_cloudinary_url
-   CLIENT_URL=http://localhost:5173
+   # no CLOUDINARY_URL needed; files go to backend/uploads/   CLIENT_URL=http://localhost:5173
    EMAIL_USER=your_email
    EMAIL_PASS=your_app_password
    GEMINI_API_KEY=your_ai_key

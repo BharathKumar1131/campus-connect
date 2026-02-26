@@ -117,21 +117,37 @@ const SingleGrievance = () => {
               />
             </div>
 
-            {/* Evidence Image */}
-            {selectedGrievance.evidence?.url && (
-              <div className="mt-6">
-                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                  Attached Evidence
-                </h3>
-                <div className="relative h-64 w-full sm:w-96 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                  <img
-                    src={selectedGrievance.evidence.url}
-                    alt="Grievance Evidence"
-                    className="w-full h-full object-contain"
-                  />
+            {/* Evidence (image or video) */}
+            {selectedGrievance.evidence?.url && (() => {
+              // build full url using API base if necessary
+              const base = import.meta.env.VITE_API_URL || "http://localhost:5000";
+              const relative = selectedGrievance.evidence.url;
+              const fullUrl = relative.startsWith("http") ? relative : `${base}${relative}`;
+              const isVideo = /\.(mp4|mov|webm|ogg)$/i.test(fullUrl);
+
+              return (
+                <div className="mt-6">
+                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    Attached Evidence
+                  </h3>
+                  <div className="relative h-64 w-full sm:w-96 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                    {isVideo ? (
+                      <video
+                        src={fullUrl}
+                        controls
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <img
+                        src={fullUrl}
+                        alt="Grievance Evidence"
+                        className="w-full h-full object-contain"
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* Discussion Thread */}
